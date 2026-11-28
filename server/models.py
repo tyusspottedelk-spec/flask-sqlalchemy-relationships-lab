@@ -7,6 +7,7 @@ metadata = MetaData(naming_convention={
 
 db = SQLAlchemy(metadata=metadata)
 
+# Join table for the Session-Speaker many-to-many relationship.
 session_speakers = db.Table(
     "session_speakers",
     db.Column("session_id", db.Integer, db.ForeignKey("sessions.id"), primary_key=True),
@@ -21,6 +22,7 @@ class Event(db.Model):
     name = db.Column(db.String, nullable=False)
     location = db.Column(db.String, nullable=False)
 
+    # Sessions are owned by their event and are deleted with it.
     sessions = db.relationship(
         "Session",
         back_populates="event",
@@ -56,6 +58,7 @@ class Speaker(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String, nullable=False)
 
+    # A speaker owns at most one bio, which is deleted with the speaker.
     bio = db.relationship(
         "Bio",
         back_populates="speaker",
