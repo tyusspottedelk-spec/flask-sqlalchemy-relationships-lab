@@ -51,3 +51,29 @@ def test_speaker_session_relationship(test_client):
 
     assert speaker.sessions[0].title == "Serverless Architectures"
     assert session.speakers[0].name == "John Smith"
+
+
+def test_deleting_event_deletes_its_sessions(test_client):
+    event = Event(name="Tech Conference", location="New York")
+    session = Session(title="AI in 2024", event=event)
+    db.session.add(event)
+    db.session.commit()
+    session_id = session.id
+
+    db.session.delete(event)
+    db.session.commit()
+
+    assert db.session.get(Session, session_id) is None
+
+
+def test_deleting_speaker_deletes_their_bio(test_client):
+    speaker = Speaker(name="Jane Doe")
+    bio = Bio(bio_text="An expert in AI and ML.", speaker=speaker)
+    db.session.add(speaker)
+    db.session.commit()
+    bio_id = bio.id
+
+    db.session.delete(speaker)
+    db.session.commit()
+
+    assert db.session.get(Bio, bio_id) is None
